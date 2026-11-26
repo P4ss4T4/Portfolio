@@ -70,17 +70,36 @@
   }
 }
 
-/* Handy (schmal): Name, About und Contact stehen untereinander links,
+/* Schmale Fenster, Tablet und Handy (bis 1200 px, ab hier rutschen die Einträge unter Contact):
+   Name, About und Contact stehen untereinander links,
    die Einträge 01, 02 ... bleiben in 2er-Reihen am rechten Rand,
    wie am Laptop. */
-@media (max-width: 600px) {
+@media (max-width: 1200px) {
   .interactive-grid {
-    grid-template-columns: minmax(0, 1fr) 100px 100px;
+    /* links flexibel, rechts zwei Eintragsspalten (am Handy 100 px, auf größeren Fenstern bis 220 px) */
+    grid-template-columns: minmax(0, 1fr) clamp(100px, 20vw, 220px) clamp(100px, 20vw, 220px);
     grid-auto-flow: row dense; /* Einträge rücken in die oberste freie Reihe */
+    grid-auto-rows: minmax(48px, auto); /* Name, About, Contact enger untereinander */
   }
 
+  /* Linke Spalte: Name, About, Contact untereinander, linksbündig */
   .interactive-grid > .cell:not(.entry-odd):not(.entry-even) {
     grid-column: 1;
+    padding-left: 10px;
+    justify-content: flex-start;
+  }
+
+  .interactive-grid > .dropdown-wrapper:not(.entry-odd):not(.entry-even) {
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .interactive-grid > .dropdown-wrapper:not(.entry-odd):not(.entry-even) .dropdown-btn {
+    text-align: left;
+  }
+
+  .interactive-grid > .dropdown-wrapper:not(.entry-odd):not(.entry-even) .dropdown-content.open {
+    text-align: left;
   }
 
   .cell.entry-odd {
