@@ -1,0 +1,7 @@
+# Nicht veröffentlichen: Druckdaten, Vorlagen, System- und Editor-Dateien
+.DS_Store
+*.tif
+*.tiff
+*.pdf
+*.docx
+*.code-workspace

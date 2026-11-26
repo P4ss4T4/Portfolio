@@ -1,0 +1,76 @@
+/* Galerie-Seiten (gallery-photography.html, ...):
+   Titel und kleiner Text oben, darunter alle Bilder des Projekts im
+   4x3-Raster – 4 Spalten nebeneinander, jedes Bild im Format 4:3.
+   Weitere Reihen entstehen automatisch. Jedes Bild ist ein Link. */
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: sans-serif;
+}
+
+.back {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  z-index: 10;
+}
+
+.back:hover {
+  color: white;
+}
+
+.gallery-page {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 70px 24px 80px;
+}
+
+.gallery-page h1 {
+  font-size: 1.1rem;
+  font-weight: normal;
+  margin: 0 0 12px;
+}
+
+/* Kleiner Text unter dem Titel */
+.gallery-text {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0 0 32px;
+}
+
+/* 4 Spalten, Bilder im Format 4:3 */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.gallery-grid a {
+  display: block;
+}
+
+.gallery-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover; /* füllt das 4:3-Feld; "contain" zeigt das ganze Bild ohne Beschnitt */
+  background: #000;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.gallery-grid a:hover img {
+  opacity: 0.75;
+}
+
+/* Schmale Fenster: 2 Spalten */
+@media (max-width: 800px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

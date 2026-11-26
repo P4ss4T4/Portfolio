@@ -1,0 +1,190 @@
+/* Scroll-Seiten der Projekte (projects-01.html, projects-02.html, ...) */
+html {
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory; /* jedes Projekt rastet ein */
+}
+
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: sans-serif;
+}
+
+.back {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  z-index: 10;
+}
+
+.back:hover {
+  color: white;
+}
+
+/* Ein Projekt = ein Abschnitt in Bildschirmhöhe.
+   Abschnitte ohne Bild werden nicht angezeigt (Vorlagen bleiben im Code). */
+.project {
+  min-height: 100vh;
+  box-sizing: border-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 80px 24px 50px;
+  scroll-snap-align: start;
+}
+
+.project:not(:has(img)) {
+  display: none;
+}
+
+.project h2 {
+  font-size: 1.1rem;
+  font-weight: normal;
+  margin: 0 0 24px;
+}
+
+/* Foto links, Text rechts daneben */
+.project-body {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.photo {
+  margin: 0;
+}
+
+/* Bild so groß, dass es komplett im Browserfenster zu sehen ist */
+.photo img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  object-fit: contain;
+}
+
+/* Klick aufs Bild = nächstes Projekt (nur wenn es mehrere gibt) */
+.photo.clickable img {
+  cursor: pointer;
+}
+
+.project-text {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+.project-text p {
+  margin: 0 0 1em;
+}
+
+/* Schmale Fenster: Text rutscht unter das Foto */
+@media (max-width: 800px) {
+  .project-body {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .photo img {
+    max-height: calc(100vh - 320px);
+  }
+}
+
+/* ---- Scroll-Hinweis: kleine Linie, in der ein Strich nach unten läuft ---- */
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.scroll-hint i {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 34px;
+  margin: 8px auto 0;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.scroll-hint i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -40%;
+  width: 1px;
+  height: 40%;
+  background: white;
+  animation: scroll-line 1.8s ease-in-out infinite;
+}
+
+@keyframes scroll-line {
+  0% {
+    top: -40%;
+  }
+  100% {
+    top: 100%;
+  }
+}
+
+.scroll-hint.hidden {
+  opacity: 0;
+}
+
+/* ---- Punkte rechts: zeigen, bei welchem Projekt man ist ---- */
+.dots {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 10;
+}
+
+.dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.dots button.active {
+  background: white;
+}
+
+/* Überschrift ist ein Link zum eigentlichen Eintrag */
+.project h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.project h2 a::after {
+  content: " →";
+  opacity: 0.45;
+  display: inline-block;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.project h2 a:hover::after {
+  opacity: 1;
+  transform: translateX(4px);
+}

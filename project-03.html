@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ramp2</title>
+    <link rel="stylesheet" href="project.css" />
+  </head>
+  <body>
+    <a class="back" href="gallery-color-ramp.html">← Back</a>
+
+    <main class="entry">
+      <!-- Das Foto kommt aus dem Link der Galerie (project-03.html?img=NAME.jpg).
+           Ohne Angabe wird das erste Bild gezeigt. -->
+      <img id="hero" class="entry-hero" src="Content/Color_Ramp/TDMovieOut.3%20copy.jpg" alt="ramp2" />
+
+      <!-- Überschrift des Projekts unter dem Foto -->
+      <h1>ramp2 (2026)</h1>
+    </main>
+
+    <script>
+      const img = new URLSearchParams(location.search).get("img");
+      if (img && /^[\w. -]+\.jpe?g$/i.test(img)) {
+        document.getElementById("hero").src = "Content/Color_Ramp/" + encodeURIComponent(img);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,120 @@
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebsiteGAL</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="shape.css" />
+    <script src="shape.js" defer></script>
+  </head>
+  <body>
+    <canvas id="shape"></canvas>
+
+    <div class="interactive-grid">
+      <div class="cell">Sinisha Pfeifer</div>
+
+      <!-- About Dropdown -->
+      <div class="cell dropdown-wrapper">
+        <div class="dropdown-btn">About</div>
+        <div class="dropdown-content">
+          <p>
+            Sinisha Pfeifer's work is a profound exploration of forms, bodies,
+            and structures at the intersection of matter and digitality. He
+            utilizes a broad spectrum of media, fluidly shaping the boundaries
+            between the analog and the algorithmically generated. In these
+            digital spaces, Pfeifer deconstructs and reconfigures physical
+            realities. His works are not mere representations, but
+            choreographies of form, in which the corporeal takes on a new, often
+            surreal or fleeting structure.
+          </p>
+        </div>
+      </div>
+
+      <!-- Contact Dropdown -->
+      <div class="cell dropdown-wrapper">
+        <div class="dropdown-btn">Contact</div>
+        <div class="dropdown-content contact-content">
+          <p class="contact-line">Email: sinisha.pfeifer@students.hs-mainz.de</p>
+
+        </div>
+      </div>
+
+
+
+      <!-- Einträge am rechten Rand in 2er-Reihen (01 02 / 03 04 / xx).
+           Die Klasse "entry-odd" setzt den jeweils linken Eintrag einer Reihe.
+           Reihenfolge: 01 Photography, 02 Generative Visuals, 03 Videography,
+           04 3D, xx Analog Notes.
+           Einträge ohne Bild (auskommentiertes <img>) werden nicht angezeigt. -->
+
+      <!-- 01 Photography -->
+      <div class="cell dropdown-wrapper entry-odd">
+        <div class="dropdown-btn">01</div>
+        <div class="dropdown-content">
+          <a class="dropdown-link" href="projects-02.html">
+            <img src="Content/Blue_Dystopia/0.jpg" alt="Photography" class="dropdown-image" />
+            <p>Photography</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- 02 Generative Visuals -->
+      <div class="cell dropdown-wrapper entry-even">
+        <div class="dropdown-btn">02</div>
+        <div class="dropdown-content">
+          <a class="dropdown-link" href="projects-03.html">
+            <img src="Content/Color_Ramp/TDMovieOut.19%20copy.jpg" alt="Generative Visuals" class="dropdown-image" />
+            <p>Generative Visuals</p>
+          </a>
+        </div>
+      </div>
+
+         
+      <!-- 03 Videography -->
+      <div class="cell dropdown-wrapper entry-odd">
+        <div class="dropdown-btn">03</div>
+        <div class="dropdown-content">
+          <a class="dropdown-link" href="projects-04.html">
+            <!-- <img src="DATEINAME.png" alt="Videography" class="dropdown-image" /> -->
+            <p>Videography</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- 04 3D -->
+      <div class="cell dropdown-wrapper entry-even">
+        <div class="dropdown-btn">04</div>
+        <div class="dropdown-content">
+          <a class="dropdown-link" href="projects-05.html">
+            <!-- <img src="DATEINAME.png" alt="3D" class="dropdown-image" /> -->
+            <p>3D</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- xx Analog Notes -->
+      <div class="cell dropdown-wrapper entry-odd">
+        <div class="dropdown-btn">xx</div>
+        <div class="dropdown-content">
+          <a class="dropdown-link" href="projects-01.html">
+            <img src="Content/Zeichenkurs/Crowd copy.JPG" alt="Analog Notes" class="dropdown-image" />
+            <p>Analog Notes</p>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const dropdowns = document.querySelectorAll(".dropdown-wrapper");
+
+      dropdowns.forEach((wrapper) => {
+        const btn = wrapper.querySelector(".dropdown-btn");
+        const content = wrapper.querySelector(".dropdown-content");
+
+        btn.addEventListener("click", () => {
+          content.classList.toggle("open");
+        });
+      });
+    </script>
+  </body>
+</html>

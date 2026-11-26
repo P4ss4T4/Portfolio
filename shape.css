@@ -1,0 +1,132 @@
+/* Generative Linienform in der Mitte der Seite */
+#shape {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none; /* Klicks gehen durch zu Grid und Dropdowns */
+}
+
+/* Grid liegt über der Form */
+.interactive-grid {
+  position: relative;
+  z-index: 1;
+}
+
+/* Contact-Dropdown: linksbündig, E-Mail in einer Zeile und darf über
+   die Box hinausragen (nur im geöffneten Zustand) */
+.dropdown-content .contact-line {
+  text-align: left;
+  hyphens: none;
+  -webkit-hyphens: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  margin: 1em 0 0 0; /* gleicher Abstand nach oben wie der About-Text */
+}
+
+.dropdown-content.contact-content.open {
+  overflow: visible;
+}
+
+/* Telefon unsichtbar, bleibt aber im HTML stehen.
+   Wieder anzeigen: diese Regel löschen. */
+.contact-phone {
+  display: none;
+}
+
+/* Klickbarer Inhalt der Nummern-Dropdowns (führt zur Projektseite) */
+.dropdown-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dropdown-link:hover {
+  opacity: 0.7;
+}
+
+/* Einträge 01–08 am rechten Rand in 2er-Reihen:
+   der linke Eintrag jeder Reihe (01, 03, 05, 07) startet in Spalte 7,
+   der rechte (02, 04, 06, 08) folgt automatisch in Spalte 8. */
+.cell.entry-odd {
+  grid-column-start: 7;
+}
+
+.cell.entry-even {
+  grid-column-start: 8;
+}
+
+/* Kleines Fenster (4 Spalten): Paare bleiben rechts in Spalte 3 und 4 */
+@media (max-width: 1200px) {
+  .cell.entry-odd {
+    grid-column-start: 3;
+  }
+
+  .cell.entry-even {
+    grid-column-start: 4;
+  }
+}
+
+/* Leere Einträge werden nicht angezeigt: ein Eintrag erscheint erst,
+   sobald im Dropdown ein <img> steht (nicht auskommentiert). */
+.dropdown-wrapper:has(.dropdown-link):not(:has(.dropdown-link img)) {
+  display: none;
+}
+
+/* Dezente Regler links unten */
+.shape-controls {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.04em;
+}
+
+.shape-controls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 150px;
+}
+
+.shape-controls input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+  outline: none;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.shape-controls input[type="range"]:hover {
+  opacity: 1;
+}
+
+.shape-controls input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+}
+
+.shape-controls input[type="range"]::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+}

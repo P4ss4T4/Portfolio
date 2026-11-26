@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blueprint</title>
+    <link rel="stylesheet" href="project.css" />
+  </head>
+  <body>
+    <a class="back" href="gallery-photography.html">← Back</a>
+
+    <main class="entry">
+      <!-- Das Foto kommt aus dem Link der Galerie (project-02.html?img=3.jpg).
+           Ohne Angabe wird 0.jpg gezeigt. -->
+      <img id="hero" class="entry-hero" src="Content/Blue_Dystopia/0.jpg" alt="Blueprint" />
+
+      <!-- Überschrift des Projekts unter dem Foto -->
+      <h1>Blueprint (2026)</h1>
+    </main>
+
+    <script>
+      const img = new URLSearchParams(location.search).get("img");
+      if (img && /^[\w-]+\.jpe?g$/i.test(img)) {
+        document.getElementById("hero").src = "Content/Blue_Dystopia/" + img;
+      }
+    </script>
+  </body>
+</html>
