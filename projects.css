@@ -83,6 +83,38 @@ body {
   margin: 0 0 1em;
 }
 
+/* Jahr unter der Überschrift: etwas kleiner, grau */
+.project h2:has(+ .project-year) {
+  margin-bottom: 4px;
+}
+
+.project-year {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 0 0 24px;
+}
+
+/* Notiz (Technik, Maße) in Schrägschrift rechts neben dem Bild */
+.project-text .project-note {
+  font-family: "EB Garamond", Garamond, "Hoefler Text", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+/* Link im Text: das Wort ist anklickbar und unterstrichen */
+.project-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.project-note a:hover {
+  opacity: 0.7;
+}
+
 /* Schmale Fenster: Text rutscht unter das Foto */
 @media (max-width: 800px) {
   .project-body {

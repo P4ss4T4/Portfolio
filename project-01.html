@@ -3,25 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>01</title>
+    <title>disillusioned</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="favicon.png" />
     <link rel="stylesheet" href="project.css" />
   </head>
   <body>
-    <a class="back" href="projects-01.html">← Back</a>
+    <a class="back" href="gallery-drawing1.html">← Back</a>
 
     <main class="entry">
-      <!-- Hauptbild (in der Mitte) -->
-      <img class="entry-hero" src="Content/Zeichenkurs/Crowd copy.JPG" alt="01" />
+      <!-- Das Foto kommt aus dem Link der Galerie (project-01.html?img=NAME.JPG).
+           Ohne Angabe wird das erste Bild gezeigt. -->
+      <img id="hero" class="entry-hero" src="Content/Zeichenkurs/Crod7%20copy.JPG" alt="disillusioned" />
 
-      <!-- Überschrift und Text -->
-      <h1>x</h1>
-      <p class="entry-text">xxx</p>
-
-      <!-- Weitere Bilder: einfach weitere <img>-Zeilen einfügen -->
-      <div class="gallery">
-        <!-- <img src="bild2.png" alt="" /> -->
-        <!-- <img src="bild3.png" alt="" /> -->
+      <!-- Überschrift des Projekts unter dem Foto -->
+      <div class="entry-caption">
+        <h1>disillusioned</h1>
+        <p class="entry-year">2026</p>
+        <p class="entry-note">Charcoal on paper<br />21 cm x 29,7 cm</p>
       </div>
     </main>
+
+    <script>
+      const img = new URLSearchParams(location.search).get("img");
+      if (img && /^[\w. -]+\.jpe?g$/i.test(img)) {
+        document.getElementById("hero").src = "Content/Zeichenkurs/" + encodeURIComponent(img);
+      }
+    </script>
   </body>
 </html>

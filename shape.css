@@ -87,7 +87,8 @@
   gap: 8px;
   font-size: 0.65rem;
   color: rgba(255, 255, 255, 0.45);
-  letter-spacing: 0.04em;
+  font-family: inherit; /* gleiche Schrift wie der Rest der Seite (siehe style.css) */
+  letter-spacing: normal;
 }
 
 .shape-controls label {

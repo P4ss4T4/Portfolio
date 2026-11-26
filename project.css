@@ -52,6 +52,33 @@ body {
   text-align: left;
 }
 
+/* Bildunterschrift links unter dem Foto: Titel, Jahr und Notiz in Schrägschrift */
+.entry-caption {
+  text-align: left;
+}
+
+.entry-caption h1 {
+  font-size: 1.1rem;
+  font-weight: normal;
+  text-align: left;
+  margin: 0 0 4px;
+}
+
+.entry-year {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 0 0 32px;
+}
+
+.entry-note {
+  font-family: "EB Garamond", Garamond, "Hoefler Text", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.35;
+  margin: 0;
+}
+
 /* Weitere Bilder darunter */
 .gallery {
   display: grid;
