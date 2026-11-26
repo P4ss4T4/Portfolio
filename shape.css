@@ -70,6 +70,34 @@
   }
 }
 
+/* Handy (schmal): Name, About und Contact stehen untereinander links,
+   die Einträge 01, 02 ... bleiben in 2er-Reihen am rechten Rand,
+   wie am Laptop. */
+@media (max-width: 600px) {
+  .interactive-grid {
+    grid-template-columns: minmax(0, 1fr) 100px 100px;
+    grid-auto-flow: row dense; /* Einträge rücken in die oberste freie Reihe */
+  }
+
+  .interactive-grid > .cell:not(.entry-odd):not(.entry-even) {
+    grid-column: 1;
+  }
+
+  .cell.entry-odd {
+    grid-column-start: 2;
+  }
+
+  .cell.entry-even {
+    grid-column-start: 3;
+  }
+
+  /* E-Mail darf in der schmalen Spalte umbrechen */
+  .dropdown-content .contact-line {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Leere Einträge werden nicht angezeigt: ein Eintrag erscheint erst,
    sobald im Dropdown ein <img> steht (nicht auskommentiert). */
 .dropdown-wrapper:has(.dropdown-link):not(:has(.dropdown-link img)) {

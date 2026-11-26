@@ -53,6 +53,14 @@ body {
   margin: 0 0 32px;
 }
 
+/* Normale Schreibweise (ohne Schrägschrift): Blueprint, ramp2 */
+.gallery-text-plain {
+  font-family: inherit;
+  font-style: normal;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
 /* 4 Spalten, gleich große 4:3-Kacheln; jedes Bild mittig und unbeschnitten */
 .gallery-grid {
   display: grid;
