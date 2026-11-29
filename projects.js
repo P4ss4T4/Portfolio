@@ -1,7 +1,7 @@
  // Gemeinsames Script für alle Projekt-Scroll-Seiten:
 // - Überschrift "Projekt 1 →" öffnet den eigentlichen Eintrag (Detailseite)
-// - Klick aufs Bild: nächstes Projekt (beim letzten zurück zum ersten);
-//   gibt es nur ein Projekt, öffnet das Bild direkt den Eintrag
+// - Klick aufs Bild: öffnet ebenfalls den Eintrag (wie die Überschrift);
+//   nur ohne Überschrift-Link springt es zum nächsten Projekt
 // - Scroll-Hinweis unten + Punkte rechts (nur wenn es mehrere Projekte gibt)
 
 (() => {
@@ -11,24 +11,85 @@
   );
   if (!sections.length) return;
 
+  // Videos (.videos video): abspielen, wenn sichtbar, sonst pausieren
+  const videos = document.querySelectorAll(".videos video");
+  if (videos.length) {
+    const vo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) e.target.play().catch(() => {});
+          else e.target.pause();
+        });
+      },
+      { threshold: 0.25 }
+    );
+    videos.forEach((v) => vo.observe(v));
+  }
+
   sections.forEach((section, i) => {
     const photo = section.querySelector(".photo");
     const link = section.querySelector("h2 a");
     if (!photo) return;
 
-    if (sections.length > 1) {
+    if (link) {
+      // Klick aufs Foto öffnet immer das Projekt (wie die Überschrift)
+      photo.classList.add("clickable");
+      photo.addEventListener("click", () => {
+        window.location.href = link.href;
+      });
+    } else if (sections.length > 1) {
+      // ohne Projekt-Link: weiter zum nächsten Projekt
       photo.classList.add("clickable");
       photo.addEventListener("click", () => {
         const next = sections[i + 1] || sections[0];
         next.scrollIntoView({ behavior: "smooth", block: "start" });
       });
-    } else if (link) {
-      photo.classList.add("clickable");
-      photo.addEventListener("click", () => {
-        window.location.href = link.href;
-      });
     }
   });
+
+  // Nur ein Projekt, aber Videos darunter: Punkte rechts zeigen,
+  // wo man ist und wie viel noch kommt (kein Scroll-Hinweis)
+  if (sections.length < 2 && videos.length) {
+    // Punkte rechts: einer fürs Cover, einer pro Video
+    const stops = [sections[0].querySelector(".project-body") || sections[0], ...videos];
+    const dots = document.createElement("div");
+    dots.className = "dots";
+    const buttons = stops.map((el, i) => {
+      const b = document.createElement("button");
+      b.setAttribute("aria-label", i === 0 ? "Cover" : "Video " + i);
+      b.addEventListener("click", () =>
+        i === 0
+          ? window.scrollTo({ top: 0, behavior: "smooth" })
+          : el.scrollIntoView({ behavior: "smooth", block: "center" })
+      );
+      dots.appendChild(b);
+      return b;
+    });
+    document.body.appendChild(dots);
+
+    const update = () => {
+      // aktiv = Element, dessen Mitte der Fenstermitte am nächsten ist
+      const mid = window.innerHeight / 2;
+      let best = 0,
+        dist = Infinity;
+      stops.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < dist) {
+          dist = d;
+          best = i;
+        }
+      });
+      // ganz unten angekommen = letzter Punkt
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)
+        best = stops.length - 1;
+      buttons.forEach((b, i) => b.classList.toggle("active", i === best));
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return;
+  }
 
   if (sections.length < 2) return; // nichts zum Scrollen -> kein Hinweis
 
@@ -36,7 +97,7 @@
   const hint = document.createElement("div");
   hint.className = "scroll-hint";
   hint.setAttribute("aria-hidden", "true");
-  hint.innerHTML = "<span>Scroll</span><i></i>";
+  hint.innerHTML = "<i></i>";
   document.body.appendChild(hint);
 
   // Punkte rechts

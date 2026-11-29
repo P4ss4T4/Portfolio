@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>glsl.waves</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="stylesheet" href="gallery.css" />
+  </head>
+  <body>
+    <a class="back" href="projects-03.html" aria-label="Back">←</a>
+
+    <!--
+      Titel und kleiner Text oben, darunter zuerst das Foto, dann das Video
+      (groß untereinander). Dateien liegen in Content/glsl.waves/.
+      Weiteres Medium: einen <figure>-Block kopieren.
+    -->
+    <main class="gallery-page">
+      <h1>glsl.waves</h1>
+      <p class="gallery-year">2026</p>
+      <p class="gallery-text gallery-text-plain">
+        A generative study written in GLSL. Custom pixel shaders in
+        TouchDesigner warp layered noise fields into one another until they
+        flow like ink in water (domain warping). The values are cut into hard
+        color bands with dark contour lines, smeared through a feedback loop
+        and roughened with grain, glitch slices and chromatic aberration.
+      </p>
+
+      <div class="gallery-media">
+        <figure>
+          <img src="Content/glsl.waves/glsl-waves.jpg" alt="glsl.waves still" decoding="async" />
+        </figure>
+        <figure>
+          <video src="Content/glsl.waves/glsl-waves.mp4" poster="Content/glsl.waves/glsl-waves.jpg"
+                 autoplay muted loop playsinline controls preload="metadata"></video>
+        </figure>
+      </div>
+    </main>
+  </body>
+</html>

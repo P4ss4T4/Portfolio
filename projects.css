@@ -34,6 +34,11 @@ body {
   margin: 0 auto;
   padding: 80px 24px 50px;
   scroll-snap-align: start;
+  /* ganzer Inhalt (Titel, Bild + Text, Videos) mittig im Fenster */
+  display: grid;
+  grid-template-columns: fit-content(100%);
+  justify-content: center;
+  align-content: start;
 }
 
 .project:not(:has(img)) {
@@ -49,7 +54,7 @@ body {
 /* Foto links, Text rechts daneben */
 .project-body {
   display: grid;
-  grid-template-columns: auto minmax(220px, 1fr);
+  grid-template-columns: auto minmax(220px, 420px);
   gap: 40px;
   align-items: start;
 }
@@ -219,4 +224,32 @@ body {
 .project h2 a:hover::after {
   opacity: 1;
   transform: translateX(4px);
+}
+
+/* ---- Videos unter dem Cover (z. B. Formgenerator) ---- */
+.videos {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.videos video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 160px);
+  object-fit: contain;
+  background: black;
+}
+
+/* Seiten mit Videos: frei scrollen statt einrasten */
+html:has(.videos) {
+  scroll-snap-type: none;
+}
+
+/* Seiten mit Videos: Cover + Text füllen den ersten Bildschirm,
+   das erste Video beginnt erst unterhalb */
+.project:has(.videos) .project-body {
+  min-height: calc(100vh - 160px);
 }

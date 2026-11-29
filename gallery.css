@@ -94,3 +94,24 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Einzelne große Medien untereinander (gallery-glsl-waves.html):
+   erst Foto, dann Video, volle Breite bis max. 1200px, Format bleibt erhalten. */
+.gallery-media {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+}
+
+.gallery-media figure {
+  margin: 0;
+}
+
+.gallery-media img,
+.gallery-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+}

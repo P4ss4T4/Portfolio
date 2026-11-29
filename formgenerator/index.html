@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Formgenerator</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap"
+    />
+    <style>
+      /* Layout: full-bleed black canvas, quiet white controls panel docked right (bottom sheet on phones). */
+      :root {
+        --bg: #000;
+        --panel: #000;
+        --rule: #232323;
+        --track: #3a3a3a;
+        --ink: #fff;
+        --fg: #f2f2f2;
+        --muted: #8a8a8a;
+        --font-ui:
+          "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial,
+          sans-serif;
+        --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --on-ink: #000;
+        --back: rgba(255, 255, 255, 0.6);
+        --hint: #a3a3a3;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-ui);
+        font-size: 15px;
+        font-weight: 400;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      #panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 320px;
+        max-width: 100%;
+        background: var(--panel);
+        border-left: 1px solid var(--rule);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        scrollbar-width: thin;
+        scrollbar-color: var(--track) transparent;
+        transition: transform 0.25s ease;
+      }
+      #panel.closed {
+        transform: translateX(100%);
+      }
+      #panel h1 {
+        margin: 0;
+        padding: 26px 20px 22px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--fg);
+        border-bottom: 1px solid var(--rule);
+      }
+      details {
+        border-bottom: 1px solid var(--rule);
+      }
+      summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 15px 20px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        user-select: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        margin-right: 2px;
+        border-right: 1px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+        transform: rotate(-45deg);
+        transition: transform 0.15s ease;
+      }
+      details[open] > summary::before {
+        transform: rotate(45deg);
+      }
+      summary:focus-visible {
+        outline: 1px solid var(--ink);
+        outline-offset: -2px;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 1px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .rows {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 2px 20px 20px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr) 54px;
+        gap: 12px;
+        align-items: center;
+      }
+      .row label {
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 28px;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+        --p: 0%;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          var(--ink) var(--p),
+          var(--track) var(--p)
+        );
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        box-sizing: border-box;
+        width: 11px;
+        height: 11px;
+        margin-top: -5px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 1px solid var(--ink);
+      }
+      input[type="range"]::-moz-range-track {
+        height: 1px;
+        background: var(--track);
+      }
+      input[type="range"]::-moz-range-progress {
+        height: 1px;
+        background: var(--ink);
+      }
+      input[type="range"]::-moz-range-thumb {
+        box-sizing: border-box;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 1px solid var(--ink);
+      }
+      input[type="range"]:hover::-webkit-slider-thumb {
+        background: var(--ink);
+      }
+      input[type="range"]:hover::-moz-range-thumb {
+        background: var(--ink);
+      }
+      input[type="number"] {
+        width: 100%;
+        height: 26px;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--track);
+        border-radius: 0;
+        color: var(--fg);
+        font-family: var(--font-num);
+        font-size: 12px;
+        text-align: right;
+        padding: 0 2px;
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+      input[type="number"]:focus {
+        border-bottom-color: var(--ink);
+      }
+      input[type="number"]::-webkit-inner-spin-button {
+        display: none;
+      }
+      .presets {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 2px 20px 20px;
+      }
+      button {
+        font: inherit;
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--fg);
+        background: transparent;
+        border: 1px solid var(--track);
+        border-radius: 0;
+        padding: 10px 8px;
+        cursor: pointer;
+        text-align: center;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease,
+          border-color 0.15s ease;
+      }
+      button:hover {
+        border-color: var(--ink);
+      }
+      button.on {
+        color: var(--on-ink);
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0 0;
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .toggle input {
+        width: 14px;
+        height: 14px;
+        accent-color: var(--ink);
+        margin: 0;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+        padding: 20px;
+      }
+      .actions button {
+        letter-spacing: 0.08em;
+        padding: 10px 4px;
+      }
+      .actions button:hover {
+        background: var(--ink);
+        color: var(--on-ink);
+      }
+      #close {
+        margin: auto 0 0;
+        padding: 16px;
+        border: 0;
+        border-top: 1px solid var(--rule);
+        background: transparent;
+        color: var(--muted);
+      }
+      #close:hover {
+        color: var(--fg);
+        border-top-color: var(--rule);
+      }
+      #open {
+        position: fixed;
+        right: 20px;
+        top: 20px;
+        display: none;
+        z-index: 5;
+        background: var(--bg);
+      }
+      #panel.closed ~ #open {
+        display: block;
+      }
+      #hint {
+        position: fixed;
+        left: 20px;
+        bottom: 16px;
+        font-size: 11px;
+        color: var(--hint);
+        font-family: var(--font-num);
+        letter-spacing: 0.04em;
+        pointer-events: none;
+      }
+      /* Zurück-Pfeil wie auf den anderen Seiten des Portfolios */
+      #back {
+        position: fixed;
+        left: 16px;
+        top: 14px;
+        z-index: 5;
+        font-size: 0.8rem;
+        color: var(--back);
+        text-decoration: none;
+        transition: color 0.15s ease;
+      }
+      #back:hover {
+        color: var(--ink);
+      }
+      #back:focus-visible {
+        outline: 1px solid var(--ink);
+        outline-offset: 4px;
+      }
+      @media (max-width: 700px) {
+        #panel {
+          top: auto;
+          width: 100%;
+          height: 58%;
+          border-left: 0;
+          border-top: 1px solid var(--rule);
+          box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.05);
+        }
+        #panel.closed {
+          transform: translateY(100%);
+        }
+        #hint {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #panel {
+          transition: none;
+        }
+      }
+      /* White Theme: alle Farben invertiert */
+      body.light {
+        --bg: #fff;
+        --panel: #fff;
+        --rule: #dcdcdc;
+        --track: #c5c5c5;
+        --ink: #000;
+        --fg: #0d0d0d;
+        --muted: #757575;
+        --on-ink: #fff;
+        --back: rgba(0, 0, 0, 0.6);
+        --hint: #5c5c5c;
+        color-scheme: light;
+      }
+      .actions-2 .wide {
+        grid-column: 1 / -1;
+      }
+      .actions-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .actions-2.follow {
+        padding-top: 0;
+      }
+      .actions button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="cv" aria-label="Generierte Form"></canvas></div>
+    <a id="back" href="../projects-06.html" aria-label="Back">←</a>
+    <div id="hint"></div>
+    <aside id="panel" aria-label="Controls">
+      <h1>Formgenerator</h1>
+      <div id="groups"></div>
+      <div class="actions actions-2">
+        <button id="theme" class="wide" type="button" aria-pressed="false">White</button>
+      </div>
+      <div class="actions actions-2 follow">
+        <button id="rand" type="button">Random</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div class="actions actions-2 follow">
+        <button id="copy" type="button">Copy JSON</button>
+        <button id="export" type="button">Export PNG</button>
+        <button id="svg" type="button">Export SVG</button>
+        <button id="video" type="button">Export Video</button>
+      </div>
+      <button id="close" type="button">Close Controls</button>
+    </aside>
+    <button id="open" type="button">Controls</button>
+
+    <script>
+      (function () {
+        var DEFAULTS = {
+          seed: 7,
+          curves: 6,
+          harmonics: 4,
+          spread: 2,
+          decay: 0.7,
+          chaos: 0.6,
+          ratio: 1.0,
+          symmetry: 1,
+          rotation: 0,
+          twist: 0,
+          shrink: 0,
+          zoom: 0.8,
+          offx: 0,
+          offy: 0,
+          points: 700,
+          width: 1,
+          opacity: 0.22,
+          hue: 210,
+          sat: 0,
+          light: 70,
+          fill: 0,
+          speed: 0.15,
+          drift: 1,
+          closed: 1,
+          animate: 1,
+          freq: 1,
+          tilt: 0,
+          stretch: 1,
+        };
+
+        var GROUPS = [
+          { name: "Presets", presets: true },
+          {
+            name: "Quick",
+            open: true,
+            rows: [
+              ["rotation", "Rotation", 0, 360, 1],
+              ["freq", "Frequency", 1, 6, 0.01],
+              ["tilt", "Tilt", -1, 1, 0.005],
+              ["stretch", "Stretch", 0, 2, 0.01],
+            ],
+          },
+          {
+            name: "Shape",
+            rows: [
+              ["seed", "Seed", 1, 999, 1],
+              ["harmonics", "Harmonics", 1, 12, 1],
+              ["spread", "Spread", 0, 6, 0.05],
+              ["decay", "Decay", 0.2, 1, 0.01],
+              ["chaos", "Chaos", 0, 1, 0.01],
+              ["ratio", "Ratio X/Y", 0.2, 3, 0.01],
+            ],
+          },
+          {
+            name: "Layers",
+            rows: [
+              ["curves", "Curves", 1, 40, 1],
+              ["symmetry", "Symmetry", 1, 12, 1],
+              ["twist", "Twist", -45, 45, 0.5],
+              ["shrink", "Shrink", 0, 0.05, 0.001],
+            ],
+          },
+          {
+            name: "Transform",
+            rows: [
+              ["zoom", "Zoom", 0.1, 1.4, 0.01],
+              ["offx", "Offset X", -0.5, 0.5, 0.005],
+              ["offy", "Offset Y", -0.5, 0.5, 0.005],
+            ],
+          },
+          {
+            name: "Line",
+            rows: [
+              ["width", "Width", 0.2, 6, 0.1],
+              ["opacity", "Opacity", 0.02, 1, 0.01],
+              ["hue", "Hue", 0, 360, 1],
+              ["sat", "Saturation", 0, 100, 1],
+              ["light", "Lightness", 10, 100, 1],
+              ["fill", "Fill", 0, 0.3, 0.005],
+              ["points", "Detail", 60, 2000, 10],
+            ],
+          },
+          {
+            name: "Motion",
+            rows: [
+              ["speed", "Speed", 0, 2, 0.01],
+              ["drift", "Drift", 0, 3, 0.01],
+            ],
+            toggles: [
+              ["animate", "Animate"],
+              ["closed", "Close paths"],
+            ],
+          },
+        ];
+
+        var PRESETS = {
+          Doodle: {},
+          Knot: {
+            seed: 21,
+            curves: 14,
+            harmonics: 6,
+            spread: 3,
+            decay: 0.8,
+            chaos: 0.9,
+            opacity: 0.15,
+          },
+          Flower: {
+            seed: 3,
+            curves: 8,
+            harmonics: 2,
+            spread: 0.6,
+            decay: 0.5,
+            chaos: 0.1,
+            symmetry: 6,
+            twist: 6,
+            opacity: 0.3,
+          },
+          Lissajous: {
+            seed: 11,
+            curves: 3,
+            harmonics: 1,
+            spread: 4,
+            decay: 1,
+            chaos: 0.2,
+            ratio: 1.5,
+            opacity: 0.5,
+            speed: 0.3,
+          },
+          Orbit: {
+            seed: 40,
+            curves: 24,
+            harmonics: 3,
+            spread: 1,
+            decay: 0.6,
+            chaos: 0.3,
+            twist: 3,
+            shrink: 0.012,
+            opacity: 0.2,
+          },
+          Kristall: {
+            seed: 5,
+            curves: 5,
+            harmonics: 3,
+            spread: 5,
+            decay: 0.9,
+            chaos: 0.2,
+            symmetry: 5,
+            opacity: 0.35,
+            fill: 0.03,
+          },
+        };
+
+        var S = Object.assign({}, DEFAULTS);
+        var cv = document.getElementById("cv"),
+          ctx = cv.getContext("2d");
+        var W = 0,
+          H = 0,
+          dpr = 1,
+          curves = [],
+          time = 0,
+          last = performance.now(),
+          dirty = true;
+        var inputs = {};
+
+        function rng(seed) {
+          var a = seed >>> 0;
+          return function () {
+            a |= 0;
+            a = (a + 0x6d2b79f5) | 0;
+            var t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        function build() {
+          curves = [];
+          for (var c = 0; c < S.curves; c++) {
+            var r = rng(S.seed * 1009 + c * 7919);
+            var terms = [],
+              sx = 0,
+              sy = 0;
+            for (var k = 1; k <= S.harmonics; k++) {
+              var amp =
+                Math.pow(S.decay, k - 1) *
+                (1 - S.chaos * 0.6 + S.chaos * 0.6 * r());
+              var fx = Math.max(1, Math.round(k * (1 + r() * S.spread)));
+              var fy = Math.max(1, Math.round(k * (1 + r() * S.spread)));
+              var ax = amp * (0.5 + r() * 0.5) * S.ratio,
+                ay = amp * (0.5 + r() * 0.5);
+              terms.push({
+                ax: ax,
+                ay: ay,
+                fx: fx,
+                fy: fy,
+                px: r() * 6.2832,
+                py: r() * 6.2832,
+                rate: r() * 2 - 1,
+                sh: r() * 2 - 1,
+              });
+              sx += ax;
+              sy += ay;
+            }
+            var norm = 1 / Math.max(sx, sy, 0.0001);
+            curves.push({
+              terms: terms,
+              norm: norm,
+              sa: r() * 3.1416,
+              ss: 0.3 + 0.7 * r(),
+            });
+          }
+          dirty = true;
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var r = cv.getBoundingClientRect();
+          W = r.width;
+          H = r.height;
+          cv.width = Math.round(W * dpr);
+          cv.height = Math.round(H * dpr);
+          dirty = true;
+        }
+
+        function draw() {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          var panelOpen = !document
+            .getElementById("panel")
+            .classList.contains("closed");
+          var phone = window.matchMedia("(max-width: 700px)").matches;
+          var cx = W / 2,
+            cy = H / 2,
+            avail = Math.min(W, H);
+          if (panelOpen && !phone) {
+            cx = (W - 320) / 2;
+            avail = Math.min(W - 320, H);
+          }
+          if (panelOpen && phone) {
+            cy = H * 0.21;
+            avail = Math.min(W, H * 0.42);
+          }
+          render(ctx, dpr, cx, cy, avail, isLight());
+          document.getElementById("hint").textContent =
+            curves.length +
+            " Kurven · " +
+            curves.length * Math.round(S.symmetry) +
+            " Pfade · Seed " +
+            S.seed;
+        }
+
+        // Zeichnet die Form in einen beliebigen Context.
+        // k = Pixel pro CSS-Pixel (Bildschirm: dpr, Export: hochskaliert).
+        // light = White Theme → Helligkeit wird invertiert.
+        function render(c, k, cx, cy, avail, light) {
+          c.setTransform(k, 0, 0, k, 0, 0);
+          var L = light ? 100 - S.light : S.light;
+          var R = avail * 0.5 * S.zoom;
+          c.lineWidth = S.width;
+          c.lineJoin = "round";
+          c.strokeStyle =
+            "hsla(" +
+            S.hue +
+            "," +
+            S.sat +
+            "%," +
+            L +
+            "%," +
+            S.opacity +
+            ")";
+          c.fillStyle =
+            "hsla(" +
+            S.hue +
+            "," +
+            S.sat +
+            "%," +
+            L +
+            "%," +
+            S.fill +
+            ")";
+          var n = Math.round(S.points),
+            sym = Math.round(S.symmetry);
+          var rot0 = (S.rotation * Math.PI) / 180;
+          for (var i = 0; i < curves.length; i++) {
+            var cu = curves[i];
+            var sc = Math.max(0.05, 1 - i * S.shrink);
+            var rl = rot0 + (i * S.twist * Math.PI) / 180;
+            var f0 = Math.floor(S.freq),
+              f1 = f0 + 1,
+              fw = S.freq - f0;
+            var st = Math.abs(S.tilt) * S.stretch,
+              sAng = cu.sa + S.tilt * 1.2,
+              cs = Math.cos(sAng),
+              sn = Math.sin(sAng);
+            for (var s = 0; s < sym; s++) {
+              var a = rl + (s * 6.2832) / sym,
+                ca = Math.cos(a),
+                sa = Math.sin(a);
+              c.beginPath();
+              for (var j = 0; j <= n; j++) {
+                var th = (j / n) * 6.2832,
+                  x = 0,
+                  y = 0;
+                for (var q = 0; q < cu.terms.length; q++) {
+                  var tm = cu.terms[q],
+                    dp = time * S.drift * tm.rate + S.tilt * tm.sh * 2.2;
+                  var ex = tm.ax * (1 + S.tilt * 0.4 * tm.sh);
+                  x +=
+                    ex *
+                    ((1 - fw) * Math.cos(tm.fx * f0 * th + tm.px + dp) +
+                      fw * Math.cos(tm.fx * f1 * th + tm.px + dp));
+                  y +=
+                    tm.ay *
+                    ((1 - fw) * Math.sin(tm.fy * f0 * th + tm.py - dp) +
+                      fw * Math.sin(tm.fy * f1 * th + tm.py - dp));
+                }
+                x *= cu.norm * R * sc;
+                y *= cu.norm * R * sc;
+                if (st > 0) {
+                  var xr = x * cs + y * sn,
+                    yr = -x * sn + y * cs;
+                  xr *= 1 + st * cu.ss * 2.5;
+                  x = xr * cs - yr * sn;
+                  y = xr * sn + yr * cs;
+                }
+                var X = cx + S.offx * avail + x * ca - y * sa,
+                  Y = cy + S.offy * avail + x * sa + y * ca;
+                if (j === 0) c.moveTo(X, Y);
+                else c.lineTo(X, Y);
+              }
+              if (S.closed) c.closePath();
+              if (S.fill > 0) c.fill();
+              c.stroke();
+            }
+          }
+        }
+
+        function frame(now) {
+          var dt = (now - last) / 1000;
+          last = now;
+          if (S.animate && S.speed > 0) {
+            time += dt * S.speed;
+            dirty = true;
+          }
+          if (dirty) {
+            draw();
+            dirty = false;
+          }
+          if (rec) renderVideoFrame();
+          requestAnimationFrame(frame);
+        }
+
+        function fmt(v, step) {
+          var d = step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step)));
+          return Number(v).toFixed(d);
+        }
+        function paint(el, min, max) {
+          el.style.setProperty(
+            "--p",
+            ((el.value - min) / (max - min)) * 100 + "%",
+          );
+        }
+
+        function set(key, v, from) {
+          remember();
+          S[key] = v;
+          var o = inputs[key];
+          if (o) {
+            if (from !== "range") {
+              o.range.value = v;
+              paint(o.range, o.min, o.max);
+            }
+            if (from !== "num") o.num.value = fmt(v, o.step);
+          }
+          if (
+            [
+              "seed",
+              "curves",
+              "harmonics",
+              "spread",
+              "decay",
+              "chaos",
+              "ratio",
+            ].indexOf(key) >= 0
+          )
+            build();
+          dirty = true;
+        }
+
+        var UI = document.getElementById("groups");
+        GROUPS.forEach(function (g) {
+          var d = document.createElement("details");
+          if (g.open) d.open = true;
+          var sm = document.createElement("summary");
+          sm.textContent = g.name;
+          d.appendChild(sm);
+          if (g.presets) {
+            var box = document.createElement("div");
+            box.className = "presets";
+            Object.keys(PRESETS).forEach(function (name) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.textContent = name;
+              b.addEventListener("click", function () {
+                remember(true);
+                var next = Object.assign({}, DEFAULTS, PRESETS[name]);
+                Object.keys(next).forEach(function (k) {
+                  S[k] = next[k];
+                });
+                syncAll();
+                build();
+                Array.prototype.forEach.call(box.children, function (c) {
+                  c.classList.toggle("on", c === b);
+                });
+              });
+              box.appendChild(b);
+            });
+            d.appendChild(box);
+          } else {
+            var rows = document.createElement("div");
+            rows.className = "rows";
+            g.rows.forEach(function (r) {
+              var key = r[0],
+                min = r[2],
+                max = r[3],
+                step = r[4];
+              var row = document.createElement("div");
+              row.className = "row";
+              var lb = document.createElement("label");
+              lb.textContent = r[1];
+              lb.htmlFor = "r-" + key;
+              var rg = document.createElement("input");
+              rg.type = "range";
+              rg.id = "r-" + key;
+              rg.min = min;
+              rg.max = max;
+              rg.step = step;
+              rg.value = S[key];
+              var nm = document.createElement("input");
+              nm.type = "number";
+              nm.id = "n-" + key;
+              nm.min = min;
+              nm.max = max;
+              nm.step = step;
+              nm.value = fmt(S[key], step);
+              nm.setAttribute("aria-label", r[1] + " Wert");
+              paint(rg, min, max);
+              rg.addEventListener("input", function () {
+                paint(rg, min, max);
+                set(key, parseFloat(rg.value), "range");
+              });
+              nm.addEventListener("input", function () {
+                var v = parseFloat(nm.value);
+                if (isNaN(v)) return;
+                v = Math.min(max, Math.max(min, v));
+                set(key, v, "num");
+                rg.value = v;
+                paint(rg, min, max);
+              });
+              nm.addEventListener("blur", function () {
+                nm.value = fmt(S[key], step);
+              });
+              row.appendChild(lb);
+              row.appendChild(rg);
+              row.appendChild(nm);
+              rows.appendChild(row);
+              inputs[key] = {
+                range: rg,
+                num: nm,
+                min: min,
+                max: max,
+                step: step,
+              };
+            });
+            (g.toggles || []).forEach(function (t) {
+              var w = document.createElement("label");
+              w.className = "toggle";
+              var cb = document.createElement("input");
+              cb.type = "checkbox";
+              cb.id = "t-" + t[0];
+              cb.checked = !!S[t[0]];
+              cb.addEventListener("change", function () {
+                remember();
+                S[t[0]] = cb.checked ? 1 : 0;
+                dirty = true;
+              });
+              w.appendChild(cb);
+              w.appendChild(document.createTextNode(t[1]));
+              rows.appendChild(w);
+              inputs[t[0]] = { toggle: cb };
+            });
+            d.appendChild(rows);
+          }
+          UI.appendChild(d);
+        });
+
+        function syncAll() {
+          Object.keys(inputs).forEach(function (k) {
+            var o = inputs[k];
+            if (o.toggle) {
+              o.toggle.checked = !!S[k];
+              return;
+            }
+            o.range.value = S[k];
+            o.num.value = fmt(S[k], o.step);
+            paint(o.range, o.min, o.max);
+          });
+          dirty = true;
+        }
+
+        document.getElementById("rand").addEventListener("click", function () {
+          remember(true);
+          set("seed", 1 + Math.floor(Math.random() * 999));
+        });
+        document.getElementById("reset").addEventListener("click", function () {
+          remember(true);
+          Object.keys(DEFAULTS).forEach(function (k) {
+            S[k] = DEFAULTS[k];
+          });
+          syncAll();
+          build();
+        });
+        document.getElementById("copy").addEventListener("click", function () {
+          var b = this,
+            txt = JSON.stringify(S, null, 2);
+          function done(m) {
+            b.textContent = m;
+            setTimeout(function () {
+              b.textContent = "Copy JSON";
+            }, 1400);
+          }
+          try {
+            navigator.clipboard.writeText(txt).then(
+              function () {
+                done("Kopiert");
+              },
+              function () {
+                done("Nicht möglich");
+              },
+            );
+          } catch (e) {
+            done("Nicht möglich");
+          }
+        });
+        var panel = document.getElementById("panel");
+        function toggle(open) {
+          panel.classList.toggle("closed", !open);
+          dirty = true;
+        }
+        document.getElementById("close").addEventListener("click", function () {
+          toggle(false);
+        });
+        document.getElementById("open").addEventListener("click", function () {
+          toggle(true);
+        });
+        window.addEventListener("resize", resize);
+        // ---- Undo / Redo: Cmd+Z / Cmd+Shift+Z (Windows: Ctrl+Z / Ctrl+Y) ----
+        // Ein Schieberegler-Zug zählt als ein Schritt (Änderungen innerhalb
+        // von 0,5 s werden zusammengefasst).
+        var undoStack = [],
+          redoStack = [],
+          burst = null;
+        function remember(force) {
+          if (force) {
+            clearTimeout(burst);
+            burst = null;
+          }
+          if (!burst) {
+            undoStack.push(JSON.stringify(S));
+            if (undoStack.length > 300) undoStack.shift();
+            redoStack.length = 0;
+          }
+          clearTimeout(burst);
+          burst = setTimeout(function () {
+            burst = null;
+          }, 500);
+        }
+        function restore(from, to) {
+          if (!from.length) return;
+          clearTimeout(burst);
+          burst = null;
+          to.push(JSON.stringify(S));
+          var st = JSON.parse(from.pop());
+          Object.keys(st).forEach(function (k) {
+            S[k] = st[k];
+          });
+          syncAll();
+          build();
+        }
+        window.addEventListener("keydown", function (e) {
+          if (!(e.metaKey || e.ctrlKey)) return;
+          if (e.target.type === "number") return; // Text-Undo im Zahlenfeld
+          var k = e.key.toLowerCase();
+          if (k === "z" && !e.shiftKey) {
+            e.preventDefault();
+            restore(undoStack, redoStack);
+          } else if ((k === "z" && e.shiftKey) || k === "y") {
+            e.preventDefault();
+            restore(redoStack, undoStack);
+          }
+        });
+
+        window.addEventListener("keydown", function (e) {
+          if (e.target.tagName === "INPUT") return;
+          if (e.key === " ") {
+            e.preventDefault();
+            remember(true); set("seed", 1 + Math.floor(Math.random() * 999));
+          }
+        });
+
+        // ---- Theme: Dark / White (invertiert) ----
+        var themeBtn = document.getElementById("theme");
+        function isLight() {
+          return document.body.classList.contains("light");
+        }
+        function applyTheme(light) {
+          document.body.classList.toggle("light", light);
+          themeBtn.textContent = light ? "Dark" : "White";
+          themeBtn.setAttribute("aria-pressed", light ? "true" : "false");
+          try {
+            localStorage.setItem("formgen-theme", light ? "light" : "dark");
+          } catch (e) {}
+          dirty = true;
+        }
+        themeBtn.addEventListener("click", function () {
+          applyTheme(!isLight());
+        });
+        try {
+          applyTheme(localStorage.getItem("formgen-theme") === "light");
+        } catch (e) {
+          applyTheme(false);
+        }
+
+        // ---- Export: nur die Canvas, in höchster Auflösung, als PNG ----
+        // Längste Seite in Pixeln; ist eine Größe für den Browser zu groß,
+        // wird automatisch die nächstkleinere versucht.
+        var EXPORT_SIDES = [8192, 6144, 4096, 2048];
+        var exportBtn = document.getElementById("export");
+        function exportPNG() {
+          var light = isLight(),
+            i = 0,
+            d = new Date(),
+            stamp =
+              d.getFullYear() +
+              String(d.getMonth() + 1).padStart(2, "0") +
+              String(d.getDate()).padStart(2, "0") +
+              "-" +
+              String(d.getHours()).padStart(2, "0") +
+              String(d.getMinutes()).padStart(2, "0") +
+              String(d.getSeconds()).padStart(2, "0");
+          function done(msg) {
+            exportBtn.textContent = msg;
+            exportBtn.disabled = false;
+            setTimeout(function () {
+              exportBtn.textContent = "Export PNG";
+            }, 1600);
+          }
+          function next() {
+            i++;
+            if (i < EXPORT_SIDES.length) attempt();
+            else done("Fehler");
+          }
+          function attempt() {
+            var k = EXPORT_SIDES[i] / Math.max(W, H);
+            var oc = document.createElement("canvas");
+            oc.width = Math.round(W * k);
+            oc.height = Math.round(H * k);
+            var octx = oc.getContext("2d");
+            if (!octx) return next();
+            octx.fillStyle = light ? "#fff" : "#000";
+            octx.fillRect(0, 0, oc.width, oc.height);
+            // Komposition wie bei geschlossenem Panel: Form mittig im Bild
+            render(octx, k, W / 2, H / 2, Math.min(W, H), light);
+            oc.toBlob(function (blob) {
+              var w = oc.width,
+                h = oc.height;
+              oc.width = oc.height = 0;
+              if (!blob) return next();
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url;
+              a.download =
+                "formgenerator-seed" + S.seed + "-" + stamp + ".png";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () {
+                URL.revokeObjectURL(url);
+              }, 5000);
+              done(w + "×" + h);
+            }, "image/png");
+          }
+          exportBtn.disabled = true;
+          exportBtn.textContent = "Rendert…";
+          setTimeout(attempt, 30);
+        }
+        exportBtn.addEventListener("click", exportPNG);
+
+        // ---- Export SVG: Vektoren, beliebig skalierbar ----
+        // render() zeichnet in einen "Aufnahme-Context", der statt Pixeln
+        // die Pfade als SVG-Text sammelt.
+        function hslToRgb(h, s, l) {
+          s /= 100;
+          l /= 100;
+          var a = s * Math.min(l, 1 - l);
+          function f(n) {
+            var k = (n + h / 30) % 12;
+            return Math.round(
+              255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))),
+            );
+          }
+          return "rgb(" + f(0) + "," + f(8) + "," + f(4) + ")";
+        }
+        function svgContext() {
+          var paths = [],
+            d = [];
+          function n(v) {
+            return Math.round(v * 100) / 100;
+          }
+          return {
+            paths: paths,
+            setTransform: function () {},
+            beginPath: function () {
+              d = [];
+            },
+            moveTo: function (x, y) {
+              d.push("M" + n(x) + " " + n(y));
+            },
+            lineTo: function (x, y) {
+              d.push("L" + n(x) + " " + n(y));
+            },
+            closePath: function () {
+              d.push("Z");
+            },
+            fill: function () {},
+            stroke: function () {
+              paths.push('<path d="' + d.join("") + '"/>');
+            },
+          };
+        }
+        var svgBtn = document.getElementById("svg");
+        function exportSVG() {
+          svgBtn.disabled = true;
+          svgBtn.textContent = "Rendert…";
+          setTimeout(function () {
+            var light = isLight();
+            var L = light ? 100 - S.light : S.light;
+            var col = hslToRgb(S.hue, S.sat, L);
+            var c = svgContext();
+            // Komposition wie PNG/Video: Fenstergröße, Form mittig
+            render(c, 1, W / 2, H / 2, Math.min(W, H), light);
+            var w = Math.round(W),
+              h = Math.round(H);
+            var svg =
+              '<?xml version="1.0" encoding="UTF-8"?>\n' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="' + w +
+              '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '">\n' +
+              "<!-- Formgenerator · " + JSON.stringify(S).replace(/--/g, "") +
+              " -->\n" +
+              '<rect width="100%" height="100%" fill="' +
+              (light ? "#fff" : "#000") + '"/>\n' +
+              '<g fill="' + (S.fill > 0 ? col : "none") + '"' +
+              (S.fill > 0 ? ' fill-opacity="' + S.fill + '"' : "") +
+              ' stroke="' + col + '" stroke-opacity="' + S.opacity +
+              '" stroke-width="' + S.width +
+              '" stroke-linejoin="round">\n' +
+              c.paths.join("\n") +
+              "\n</g>\n</svg>\n";
+            var blob = new Blob([svg], { type: "image/svg+xml" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download =
+              "formgenerator-seed" + S.seed + "-" + Date.now() + ".svg";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () {
+              URL.revokeObjectURL(url);
+            }, 5000);
+            svgBtn.disabled = false;
+            svgBtn.textContent =
+              (blob.size / 1048576).toFixed(1).replace(".", ",") + " MB";
+            setTimeout(function () {
+              svgBtn.textContent = "Export SVG";
+            }, 1600);
+          }, 30);
+        }
+        svgBtn.addEventListener("click", exportSVG);
+
+        // ---- Export Video: Klick = Aufnahme starten, nochmal Klick = Stop ----
+        // MP4 (H.264) wo der Browser es kann (Safari, Chrome), sonst WebM (Firefox).
+        var VIDEO_SIDES = [3840, 1920]; // 4K, Fallback Full HD
+        var VIDEO_FPS = 30;
+        var VIDEO_TYPES = [
+          "video/mp4;codecs=avc1.640033",
+          "video/mp4;codecs=avc1",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm",
+        ];
+        var videoBtn = document.getElementById("video");
+        var rec = null; // { recorder, canvas, ctx, k, light, start }
+        function pickType() {
+          if (!window.MediaRecorder) return null;
+          for (var i = 0; i < VIDEO_TYPES.length; i++)
+            if (MediaRecorder.isTypeSupported(VIDEO_TYPES[i]))
+              return VIDEO_TYPES[i];
+          return "";
+        }
+        function even(v) {
+          return Math.max(2, Math.round(v / 2) * 2);
+        }
+        function renderVideoFrame() {
+          var c = rec.ctx;
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.fillStyle = rec.light ? "#fff" : "#000";
+          c.fillRect(0, 0, rec.canvas.width, rec.canvas.height);
+          render(c, rec.k, rec.w / 2, rec.h / 2, Math.min(rec.w, rec.h), rec.light);
+          var s = Math.floor((performance.now() - rec.start) / 1000);
+          videoBtn.textContent =
+            "● Stop " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        }
+        function startVideo() {
+          var type = pickType();
+          if (type === null) {
+            videoBtn.textContent = "Nicht möglich";
+            setTimeout(function () {
+              videoBtn.textContent = "Export Video";
+            }, 1600);
+            return;
+          }
+          // Seitenverhältnis wie das Fenster, Form mittig (wie beim PNG)
+          for (var i = 0; i < VIDEO_SIDES.length; i++) {
+            var k = VIDEO_SIDES[i] / Math.max(W, H);
+            var vc = document.createElement("canvas");
+            vc.width = even(W * k);
+            vc.height = even(H * k);
+            var vctx = vc.getContext("2d");
+            if (!vctx || !vc.captureStream) continue;
+            var light = isLight();
+            rec = {
+              canvas: vc,
+              ctx: vctx,
+              k: k,
+              w: W,
+              h: H,
+              light: light,
+              start: performance.now(),
+              type: type,
+            };
+            renderVideoFrame();
+            try {
+              var opts = { videoBitsPerSecond: i === 0 ? 40e6 : 16e6 };
+              if (type) opts.mimeType = type;
+              rec.recorder = new MediaRecorder(vc.captureStream(VIDEO_FPS), opts);
+            } catch (e) {
+              rec = null;
+              continue;
+            }
+            var chunks = [],
+              r = rec;
+            r.recorder.ondataavailable = function (e) {
+              if (e.data && e.data.size) chunks.push(e.data);
+            };
+            r.recorder.onstop = function () {
+              var mime = r.recorder.mimeType || r.type || "video/webm";
+              var ext = mime.indexOf("mp4") >= 0 ? "mp4" : "webm";
+              var blob = new Blob(chunks, { type: mime.split(";")[0] });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url;
+              a.download = "formgenerator-seed" + S.seed + "-" + Date.now() + "." + ext;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () {
+                URL.revokeObjectURL(url);
+              }, 10000);
+              r.canvas.width = r.canvas.height = 0;
+              videoBtn.textContent = ext.toUpperCase() + " gespeichert";
+              setTimeout(function () {
+                videoBtn.textContent = "Export Video";
+              }, 1800);
+            };
+            r.recorder.start(1000);
+            videoBtn.classList.add("on");
+            return;
+          }
+          rec = null;
+          videoBtn.textContent = "Fehler";
+          setTimeout(function () {
+            videoBtn.textContent = "Export Video";
+          }, 1600);
+        }
+        function stopVideo() {
+          var r = rec;
+          rec = null;
+          videoBtn.classList.remove("on");
+          videoBtn.textContent = "Speichert…";
+          r.recorder.stop();
+        }
+        videoBtn.addEventListener("click", function () {
+          if (rec) stopVideo();
+          else startVideo();
+        });
+
+        resize();
+        build();
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
