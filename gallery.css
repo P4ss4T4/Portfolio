@@ -115,3 +115,47 @@ body {
   height: auto;
   background: #000;
 }
+
+/* Aufklappbarer Bereich "Process" unter den Medien (gallery-astro.html):
+   standardmäßig zu, grau wie die Jahreszahl, öffnet per Klick. */
+.process {
+  max-width: 1200px;
+  margin-top: 48px;
+}
+
+/* Prozess-Material nur 1/4 so breit wie die Hauptmedien (300 statt 1200px) */
+.process .gallery-media {
+  max-width: 300px;
+}
+
+.process summary {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  list-style: none;
+  margin-bottom: 20px;
+}
+
+.process summary::-webkit-details-marker {
+  display: none;
+}
+
+.process summary::before {
+  content: "+ ";
+}
+
+.process[open] summary::before {
+  content: "– ";
+}
+
+.process summary:hover {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Beschriftung unter dem Prozess-Material, grau */
+.process figcaption {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 8px;
+}

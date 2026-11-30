@@ -98,7 +98,8 @@
   hint.className = "scroll-hint";
   hint.setAttribute("aria-hidden", "true");
   hint.innerHTML = "<i></i>";
-  document.body.appendChild(hint);
+  // Ausschalten pro Seite: <body class="no-scroll-hint">
+  if (!document.body.classList.contains("no-scroll-hint")) document.body.appendChild(hint);
 
   // Punkte rechts
   const dots = document.createElement("div");

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Astro</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="stylesheet" href="gallery.css" />
+  </head>
+  <body>
+    <a class="back" href="projects-04.html" aria-label="Back">←</a>
+
+    <!--
+      Titel und kleiner Text oben, darunter zuerst das Video, dann die
+      Fotos 1, 2, 3 (groß untereinander). Dateien liegen in Content/Astro/.
+      Weiteres Medium: einen <figure>-Block kopieren.
+      Leerzeichen im Dateinamen als %20 schreiben.
+    -->
+    <main class="gallery-page">
+      <h1>Astro</h1>
+      <p class="gallery-year">2026</p>
+      <p class="gallery-text gallery-text-plain">
+        Text goes here.
+      </p>
+
+      <div class="gallery-media">
+        <figure>
+          <video src="Content/Astro/Trim%20copy.mp4" poster="Content/Astro/1.jpg"
+                 autoplay muted loop playsinline controls preload="metadata"></video>
+        </figure>
+        <figure>
+          <img src="Content/Astro/1.jpg" alt="Astro 01" loading="lazy" decoding="async" />
+        </figure>
+        <figure>
+          <img src="Content/Astro/2.jpg" alt="Astro 02" loading="lazy" decoding="async" />
+        </figure>
+        <figure>
+          <img src="Content/Astro/3.jpg" alt="Astro 03" loading="lazy" decoding="async" />
+        </figure>
+      </div>
+
+      <!-- Process: zugeklappt, öffnet sich per Klick auf "Process".
+           Weiteres Material: einen <figure>-Block kopieren. -->
+      <details class="process">
+        <summary>Process</summary>
+        <div class="gallery-media">
+          <figure>
+            <video src="Content/Astro/Astro_Prozess.mp4"
+                   muted loop playsinline controls preload="metadata"></video>
+            <figcaption>Source material</figcaption>
+          </figure>
+        </div>
+      </details>
+    </main>
+  </body>
+</html>

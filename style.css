@@ -22,39 +22,38 @@ body {
   grid-auto-rows: minmax(60px, auto);
 
   /* Standard: 8 Spalten */
-  grid-template-columns: 
+  grid-template-columns:
     minmax(150px, 250px) /* 1 */
     minmax(150px, 250px) /* 2 */
     minmax(150px, 250px) /* 3 */
-    minmax(100px, 1fr)   /* 4 */
-    minmax(100px, 1fr)   /* 5 */
-    minmax(100px, 1fr)   /* 6 */
+    minmax(100px, 1fr) /* 4 */
+    minmax(100px, 1fr) /* 5 */
+    minmax(100px, 1fr) /* 6 */
     minmax(150px, 250px) /* 7 */
-    minmax(150px, 250px);/* 8 */
+    minmax(150px, 250px); /* 8 */
 }
 
 /* Responsive: Browser kleiner */
 @media (max-width: 1200px) {
   .interactive-grid {
     /* 4 Spalten pro Reihe, der Rest springt automatisch nach unten */
-    grid-template-columns: 
+    grid-template-columns:
       minmax(150px, 250px) /* 1 */
       minmax(150px, 250px) /* 2 */
       minmax(150px, 250px) /* 3 */
-      minmax(100px, 1fr);  /* 4–6 zusammen in dieser Spalte, wachsen flexibel */
+      minmax(100px, 1fr); /* 4–6 zusammen in dieser Spalte, wachsen flexibel */
   }
 }
 
 @media (max-width: 1200px) {
   .interactive-grid {
-    grid-template-columns: 
-      minmax(150px, 250px)  /* 1 */
-      minmax(150px, 250px)  /* 2 */
-      minmax(150px, 250px)  /* 3 */
-      minmax(100px, 1fr);   /* 4 */
+    grid-template-columns:
+      minmax(150px, 250px) /* 1 */
+      minmax(150px, 250px) /* 2 */
+      minmax(150px, 250px) /* 3 */
+      minmax(100px, 1fr); /* 4 */
   }
 }
-
 
 /* Zellen */
 .cell {
@@ -98,7 +97,9 @@ body {
   word-wrap: break-word;
   hyphens: auto;
   z-index: 10;
-  transition: max-height 0.3s ease, padding 0.3s ease;
+  transition:
+    max-height 0.3s ease,
+    padding 0.3s ease;
   font-size: 0.7rem;
 }
 
@@ -111,9 +112,8 @@ body {
   text-align: justify;
 }
 .dropdown-image {
-  width: 100%;        /* Bild passt sich der Breite des Dropdowns an */
-  height: auto;       /* Höhe proportional */
-  max-height: 150px;  /* maximale Höhe, damit es nicht zu groß wird */
+  width: 100%; /* Bild passt sich der Breite des Dropdowns an */
+  height: 150px; /* feste Höhe: alle Vorschaubilder gleich hoch, Text darunter auf einer Linie */
   object-fit: contain; /* Bild wird skaliert, aber nicht verzerrt */
   display: block;
   margin-bottom: 5px;
