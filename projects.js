@@ -118,15 +118,9 @@
     return;
   }
 
-  if (sections.length < 2) return; // nichts zum Scrollen -> kein Hinweis
+  if (sections.length < 2) return; // nur ein Projekt -> keine Punkte
 
-  // Scroll-Hinweis (animierte Linie)
-  const hint = document.createElement("div");
-  hint.className = "scroll-hint";
-  hint.setAttribute("aria-hidden", "true");
-  hint.innerHTML = "<i></i>";
-  // Ausschalten pro Seite: <body class="no-scroll-hint">
-  if (!document.body.classList.contains("no-scroll-hint")) document.body.appendChild(hint);
+  // Scroll-Hinweis (animierte Linie unten) wurde entfernt.
 
   // Punkte rechts
   const dots = document.createElement("div");
@@ -145,8 +139,6 @@
   function setActive(index) {
     buttons.forEach((b, i) => b.classList.toggle("active", i === index));
     windowDots(buttons, index);
-    // beim letzten Projekt braucht es keinen Scroll-Hinweis mehr
-    hint.classList.toggle("hidden", index === sections.length - 1);
   }
   setActive(0);
 

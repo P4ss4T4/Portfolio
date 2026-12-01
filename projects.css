@@ -182,6 +182,12 @@ body {
   opacity: 0;
 }
 
+/* Scroll-Hinweis ist abgeschaltet (auch falls noch eine alte projects.js
+   aus dem Browser-Cache geladen wird) */
+.scroll-hint {
+  display: none !important;
+}
+
 /* ---- Punkte rechts: zeigen, bei welchem Projekt man ist ---- */
 .dots {
   position: fixed;
