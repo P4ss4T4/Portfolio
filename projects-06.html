@@ -36,15 +36,17 @@
           </p>
         </div>
       </div>
-      <!-- Videos unter dem Cover: spielen automatisch, sobald sie sichtbar sind -->
+      <!-- Videos unter dem Cover: spielen automatisch, sobald sie sichtbar sind.
+           Web-Versionen aus Content/Formgenerator/web/ (die 4K-Originale sind zu
+           schwer fürs Handy): schmale Fenster bekommen 720p, alle anderen 1080p. -->
       <div class="videos">
-        <video src="Content/Formgenerator/Vid1.mp4" muted loop playsinline preload="metadata"></video>
-        <video src="Content/Formgenerator/Vid2.mp4" muted loop playsinline preload="metadata"></video>
-        <video src="Content/Formgenerator/Vid3.mp4" muted loop playsinline preload="metadata"></video>
-        <video src="Content/Formgenerator/Vid4.mp4" muted loop playsinline preload="metadata"></video>
-        <video src="Content/Formgenerator/Vid5.mp4" muted loop playsinline preload="metadata"></video>
-        <video src="Content/Formgenerator/Vid6.mp4" muted loop playsinline preload="metadata"></video>
-        <video src="Content/Formgenerator/Vid7.mp4" muted loop playsinline preload="metadata"></video>
+        <video muted loop playsinline preload="metadata"><source src="Content/Formgenerator/web/Vid1-720.mp4" type="video/mp4" media="(max-width: 800px)" /><source src="Content/Formgenerator/web/Vid1-1080.mp4" type="video/mp4" /></video>
+        <video muted loop playsinline preload="metadata"><source src="Content/Formgenerator/web/Vid2-720.mp4" type="video/mp4" media="(max-width: 800px)" /><source src="Content/Formgenerator/web/Vid2-1080.mp4" type="video/mp4" /></video>
+        <video muted loop playsinline preload="metadata"><source src="Content/Formgenerator/web/Vid3-720.mp4" type="video/mp4" media="(max-width: 800px)" /><source src="Content/Formgenerator/web/Vid3-1080.mp4" type="video/mp4" /></video>
+        <video muted loop playsinline preload="metadata"><source src="Content/Formgenerator/web/Vid4-720.mp4" type="video/mp4" media="(max-width: 800px)" /><source src="Content/Formgenerator/web/Vid4-1080.mp4" type="video/mp4" /></video>
+        <video muted loop playsinline preload="metadata"><source src="Content/Formgenerator/web/Vid5-720.mp4" type="video/mp4" media="(max-width: 800px)" /><source src="Content/Formgenerator/web/Vid5-1080.mp4" type="video/mp4" /></video>
+        <video muted loop playsinline preload="metadata"><source src="Content/Formgenerator/web/Vid6-720.mp4" type="video/mp4" media="(max-width: 800px)" /><source src="Content/Formgenerator/web/Vid6-1080.mp4" type="video/mp4" /></video>
+        <video muted loop playsinline preload="metadata"><source src="Content/Formgenerator/web/Vid7-720.mp4" type="video/mp4" media="(max-width: 800px)" /><source src="Content/Formgenerator/web/Vid7-1080.mp4" type="video/mp4" /></video>
       </div>
     </section>
 
