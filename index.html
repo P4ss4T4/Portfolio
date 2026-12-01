@@ -126,12 +126,26 @@
     <script>
       const dropdowns = document.querySelectorAll(".dropdown-wrapper");
 
+      // Nummerierte Einträge (01, 02, ...) einer Spalte: links = entry-odd, rechts = entry-even
+      const column = (w) =>
+        w.classList.contains("entry-odd") ? "entry-odd" :
+        w.classList.contains("entry-even") ? "entry-even" : null;
+
       dropdowns.forEach((wrapper) => {
         const btn = wrapper.querySelector(".dropdown-btn");
         const content = wrapper.querySelector(".dropdown-content");
 
         btn.addEventListener("click", () => {
-          content.classList.toggle("open");
+          const opening = content.classList.toggle("open");
+
+          // Wird ein Eintrag geöffnet, schließt sich der Eintrag direkt darunter
+          // in derselben Spalte (z. B. 01 öffnen -> 03 zu), damit nichts abgeschnitten wird.
+          const col = column(wrapper);
+          if (opening && col) {
+            let next = wrapper.nextElementSibling;
+            while (next && !next.classList.contains(col)) next = next.nextElementSibling;
+            if (next) next.querySelector(".dropdown-content").classList.remove("open");
+          }
         });
       });
     </script>
