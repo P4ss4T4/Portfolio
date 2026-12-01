@@ -12,18 +12,14 @@
   if (!sections.length) return;
 
   // Videos (.videos video): abspielen, wenn sichtbar, sonst pausieren.
-  // Handy-sicher: stumm + inline per Script erzwingen; blockiert der Browser
-  // das automatische Abspielen (z. B. iPhone im Stromsparmodus), bekommt das
-  // Video die normalen Bedienelemente, damit man es antippen kann.
+  // Handy-sicher: stumm + inline per Script erzwingen. Blockiert der Browser
+  // das automatische Abspielen (z. B. iPhone im Stromsparmodus), startet ein
+  // Tipp aufs Video es (video-tap.js, dort auch die Player-Leiste bei Tipp).
   const videos = document.querySelectorAll(".videos video");
   if (videos.length) {
     const tryPlay = (v) => {
       const p = v.play();
-      if (p && p.catch) {
-        p.catch(() => {
-          v.controls = true;
-        });
-      }
+      if (p && p.catch) p.catch(() => {});
     };
     videos.forEach((v) => {
       v.muted = true;

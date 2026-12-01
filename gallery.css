@@ -156,6 +156,22 @@ body {
     height: 100svh;
     object-fit: cover;
   }
+
+  /* Einrasten beim Scrollen (wie Instagram): Kopf, Video, jedes Foto und
+     "Process" sind Rastpunkte; das Video bleibt mit scroll-snap-stop stehen. */
+  html:has(.portrait-mobile) {
+    scroll-snap-type: y mandatory;
+  }
+
+  html:has(.portrait-mobile) .gallery-page,
+  html:has(.portrait-mobile) .gallery-media > figure,
+  html:has(.portrait-mobile) .process {
+    scroll-snap-align: start;
+  }
+
+  .gallery-media .portrait-mobile {
+    scroll-snap-stop: always;
+  }
 }
 
 /* Aufklappbarer Bereich "Process" unter den Medien (gallery-astro.html):

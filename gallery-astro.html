@@ -33,7 +33,7 @@
              die den ganzen Bildschirm füllt; Rechner das Querformat-Original. -->
         <figure class="portrait-mobile">
           <video poster="Content/Astro/1.jpg"
-                 autoplay muted loop playsinline controls preload="metadata">
+                 data-tap-controls autoplay muted loop playsinline preload="metadata">
             <source src="Content/Astro/Trim-portrait.mp4" type="video/mp4" media="(max-width: 800px)" />
             <source src="Content/Astro/Trim%20copy.mp4" type="video/mp4" />
           </video>
@@ -62,5 +62,6 @@
         </div>
       </details>
     </main>
+    <script src="video-tap.js"></script>
   </body>
 </html>
