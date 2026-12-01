@@ -11,17 +11,35 @@
   );
   if (!sections.length) return;
 
-  // Videos (.videos video): abspielen, wenn sichtbar, sonst pausieren
+  // Videos (.videos video): abspielen, wenn sichtbar, sonst pausieren.
+  // Handy-sicher: stumm + inline per Script erzwingen; blockiert der Browser
+  // das automatische Abspielen (z. B. iPhone im Stromsparmodus), bekommt das
+  // Video die normalen Bedienelemente, damit man es antippen kann.
   const videos = document.querySelectorAll(".videos video");
   if (videos.length) {
+    const tryPlay = (v) => {
+      const p = v.play();
+      if (p && p.catch) {
+        p.catch(() => {
+          v.controls = true;
+        });
+      }
+    };
+    videos.forEach((v) => {
+      v.muted = true;
+      v.defaultMuted = true;
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.setAttribute("webkit-playsinline", "");
+    });
     const vo = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
-          if (e.isIntersecting) e.target.play().catch(() => {});
+          if (e.isIntersecting) tryPlay(e.target);
           else e.target.pause();
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.1 }
     );
     videos.forEach((v) => vo.observe(v));
   }
