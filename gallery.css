@@ -143,6 +143,21 @@ body {
   background: #000;
 }
 
+/* Handy: Video im Hochformat über den ganzen Bildschirm (gallery-astro.html).
+   Das Poster (Querformat-Foto) würde verzerrt -> per cover zugeschnitten. */
+@media (max-width: 800px) {
+  .gallery-media .portrait-mobile {
+    margin-left: -24px;
+    margin-right: -24px;
+  }
+
+  .gallery-media .portrait-mobile video {
+    height: 100vh;
+    height: 100svh;
+    object-fit: cover;
+  }
+}
+
 /* Aufklappbarer Bereich "Process" unter den Medien (gallery-astro.html):
    standardmäßig zu, grau wie die Jahreszahl, öffnet per Klick. */
 .process {

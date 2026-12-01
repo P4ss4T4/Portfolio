@@ -29,9 +29,14 @@
       </p>
 
       <div class="gallery-media">
-        <figure>
-          <video src="Content/Astro/Trim%20copy.mp4" poster="Content/Astro/1.jpg"
-                 autoplay muted loop playsinline controls preload="metadata"></video>
+        <!-- Hauptvideo: Handy bekommt die Hochformat-Fassung (Mitte ausgeschnitten),
+             die den ganzen Bildschirm füllt; Rechner das Querformat-Original. -->
+        <figure class="portrait-mobile">
+          <video poster="Content/Astro/1.jpg"
+                 autoplay muted loop playsinline controls preload="metadata">
+            <source src="Content/Astro/Trim-portrait.mp4" type="video/mp4" media="(max-width: 800px)" />
+            <source src="Content/Astro/Trim%20copy.mp4" type="video/mp4" />
+          </video>
         </figure>
         <figure>
           <img src="Content/Astro/1.jpg" alt="Astro 01" loading="lazy" decoding="async" />
@@ -50,7 +55,7 @@
         <summary>Process</summary>
         <div class="gallery-media">
           <figure>
-            <video src="Content/Astro/Astro_Prozess.mp4"
+            <video src="Content/Astro/astro_prozess.mp4"
                    muted loop playsinline controls preload="metadata"></video>
             <figcaption>Source material</figcaption>
           </figure>
