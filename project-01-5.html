@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coal 5</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="stylesheet" href="project.css" />
+  </head>
+  <body>
+    <a class="back" href="gallery-coal5.html" aria-label="Back">←</a>
+
+    <main class="entry">
+      <!-- Das Foto kommt aus dem Link der Galerie (project-01-5.html?img=NAME.jpg).
+           Ohne Angabe wird das erste Bild gezeigt. -->
+      <img id="hero" class="entry-hero" src="Content/Coal_5-/2.jpg" alt="Coal 5" />
+
+      <div class="entry-caption">
+        <h1>Coal 5</h1>
+        <p class="entry-note">Charcoal on paper</p>
+      </div>
+    </main>
+
+    <script>
+      const img = new URLSearchParams(location.search).get("img");
+      if (img && /^[\w. !-]+\.jpe?g$/i.test(img)) {
+        document.getElementById("hero").src = "Content/Coal_5-/" + encodeURIComponent(img);
+      }
+    </script>
+  </body>
+</html>
