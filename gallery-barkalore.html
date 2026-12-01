@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barkalore</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="stylesheet" href="gallery.css" />
+    <style>
+      /* Nur diese Seite: Hauptbild und die zwei kleineren Bilder gleich breit
+         (max. 800px), nicht über die ganze Breite */
+      .gallery-hero,
+      .gallery-pair {
+        max-width: 800px;
+      }
+
+      /* die zwei kleineren Bilder nebeneinander unter dem Hauptbild */
+      .gallery-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      @media (max-width: 800px) {
+        .gallery-pair {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="projects-05.html" aria-label="Back">←</a>
+
+    <!--
+      Titel und Text oben links, darunter das Hauptbild groß, dann zwei
+      kleinere Bilder nebeneinander. Dateien liegen in Content/Tribal/.
+      Leerzeichen im Dateinamen als %20 schreiben.
+    -->
+    <main class="gallery-page">
+      <h1>Barkalore</h1>
+      <p class="gallery-year">2026</p>
+      <p class="gallery-text gallery-text-plain">
+        Using Blender, tribal-style shapes were modelled in this project, which
+        were given a realistic appearance through three-point lighting and
+        varied camera angles.
+      </p>
+
+      <div class="gallery-media">
+        <figure class="gallery-hero">
+          <img src="Content/Tribal/3%20copy.png" alt="Barkalore 01" loading="lazy" decoding="async" />
+        </figure>
+        <div class="gallery-pair">
+          <figure>
+            <img src="Content/Tribal/7%20copy.png" alt="Barkalore 02" loading="lazy" decoding="async" />
+          </figure>
+          <figure>
+            <img src="Content/Tribal/5%20copy.png" alt="Barkalore 03" loading="lazy" decoding="async" style="transform: scaleX(-1)" />
+          </figure>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
