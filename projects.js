@@ -26,6 +26,32 @@
     videos.forEach((v) => vo.observe(v));
   }
 
+  // Punkte rechts: bei mehr als 4 Einträgen nur 3 normale Punkte + 1 kleiner
+  // (der nächste). Geht man einen runter, rückt alles einen nach oben und der
+  // kleine Punkt wächst animiert zum normalen Punkt (Animation in projects.css).
+  // Am Ende steht der kleine Punkt oben (für den vorherigen).
+  const MAX_DOTS = 3;
+  const DOT_STEP = 17; // Punktgröße 7px + Abstand 10px
+  function windowDots(buttons, active) {
+    const n = buttons.length;
+    const box = buttons[0] && buttons[0].parentElement;
+    if (n <= MAX_DOTS + 1) {
+      if (box) box.classList.remove("dots-windowed");
+      buttons.forEach((b) => b.classList.remove("dot-hidden", "dot-small"));
+      return;
+    }
+    box.classList.add("dots-windowed");
+    const start = Math.min(Math.max(active, 0), n - MAX_DOTS);
+    const end = start + MAX_DOTS - 1;
+    const small = end + 1 < n ? end + 1 : start - 1;
+    const top = Math.min(start, small); // oberster sichtbarer Punkt
+    box.style.setProperty("--shift", -top * DOT_STEP + "px");
+    buttons.forEach((b, i) => {
+      b.classList.toggle("dot-small", i === small);
+      b.classList.toggle("dot-hidden", (i < start || i > end) && i !== small);
+    });
+  }
+
   sections.forEach((section, i) => {
     const photo = section.querySelector(".photo");
     const link = section.querySelector("h2 a");
@@ -84,6 +110,7 @@
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)
         best = stops.length - 1;
       buttons.forEach((b, i) => b.classList.toggle("active", i === best));
+      windowDots(buttons, best);
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -117,6 +144,7 @@
 
   function setActive(index) {
     buttons.forEach((b, i) => b.classList.toggle("active", i === index));
+    windowDots(buttons, index);
     // beim letzten Projekt braucht es keinen Scroll-Hinweis mehr
     hint.classList.toggle("hidden", index === sections.length - 1);
   }

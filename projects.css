@@ -102,7 +102,8 @@ body {
 
 /* Notiz (Technik, Maße) in Schrägschrift rechts neben dem Bild */
 .project-text .project-note {
-  font-family: "EB Garamond", Garamond, "Hoefler Text", Georgia, "Times New Roman", serif;
+  font-family:
+    "EB Garamond", Garamond, "Hoefler Text", Georgia, "Times New Roman", serif;
   font-style: italic;
   font-size: 1.1rem;
   line-height: 1.35;
@@ -201,11 +202,33 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.5);
   background: transparent;
   cursor: pointer;
-  transition: background 0.3s;
+  flex-shrink: 0;
+  /* --shift: wie weit die Punkte nach oben rücken, --s: Größe */
+  transform: translateY(var(--shift, 0px)) scale(var(--s, 1));
+  transition:
+    background 0.3s,
+    opacity 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dots button.active {
   background: white;
+}
+
+/* bei vielen Einträgen: nur 3 Punkte + 1 kleiner (siehe projects.js).
+   Höhe fest auf 4 Punkte (4 × 7px + 3 × 10px), damit nichts springt. */
+.dots.dots-windowed {
+  height: 58px;
+}
+
+.dots button.dot-small {
+  --s: 0.6;
+}
+
+.dots button.dot-hidden {
+  --s: 0.3;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Überschrift ist ein Link zum eigentlichen Eintrag */
@@ -218,7 +241,9 @@ body {
   content: " →";
   opacity: 0.45;
   display: inline-block;
-  transition: opacity 0.2s, transform 0.2s;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
 }
 
 .project h2 a:hover::after {
